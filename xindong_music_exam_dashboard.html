@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歆動音樂檢定報名管理系統</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;background:#f5f4f0;color:#1a1a1a;font-size:15px}
+.wrap{max-width:1060px;margin:0 auto;padding:24px 16px}
+h1{font-size:22px;font-weight:600;margin-bottom:4px}
+.subtitle{font-size:13px;color:#888;margin-bottom:20px}
+
+.top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.save-status{font-size:12px;color:#16a34a;display:flex;align-items:center;gap:6px}
+.top-actions{display:flex;gap:8px}
+.btn{font-size:12px;padding:7px 14px;border-radius:7px;cursor:pointer;border:1px solid #ddd;background:#fff;color:#1a1a1a;font-family:inherit}
+.btn:hover{background:#f0f0f0}
+.btn-primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn-primary:hover{background:#1d4ed8}
+.btn-danger{color:#dc2626;border-color:#fca5a5}
+
+.tabs{display:flex;border-bottom:1px solid #ddd;margin-bottom:20px;overflow-x:auto}
+.tab{padding:10px 14px;font-size:14px;cursor:pointer;border:none;background:none;color:#888;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:400;white-space:nowrap;font-family:inherit}
+.tab.active{color:#2563eb;border-bottom-color:#2563eb;font-weight:500}
+.section{display:none}.section.active{display:block}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:10px;padding:16px;text-align:center;border:1px solid #e5e5e5}
+.stat-num{font-size:24px;font-weight:600}
+.stat-label{font-size:12px;color:#888;margin-top:4px}
+
+.ov-section-title{font-size:14px;font-weight:600;margin:24px 0 12px;display:flex;align-items:center;gap:8px}
+.ov-section-title:first-child{margin-top:0}
+.ov-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:18px 20px;margin-bottom:12px;position:relative;padding-left:24px}
+.ov-card .accent-bar{position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:12px 0 0 12px}
+.ov-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.ov-name{font-size:15px;font-weight:600}
+.ov-sub{font-size:12px;color:#888;margin-top:2px}
+.ov-badge{font-size:11px;padding:4px 10px;border-radius:6px;font-weight:500;white-space:nowrap;flex-shrink:0}
+.ov-mini-table{width:100%;font-size:13px;border-collapse:collapse}
+.ov-mini-table td{padding:6px 0;border-top:1px solid #f5f5f5}
+.ov-mini-table tr:first-child td{border-top:none}
+.ov-mini-region{font-weight:500;width:26%}
+.ov-mini-meta{color:#888;font-size:12px}
+.ov-empty{text-align:center;color:#aaa;font-size:13px;padding:24px}
+.upcoming-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.upcoming-pill{flex-shrink:0;background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:10px 14px;min-width:160px}
+.upcoming-pill .p-days{font-size:18px;font-weight:600}
+.upcoming-pill .p-label{font-size:11px;color:#999;margin-top:2px}
+.upcoming-pill .p-name{font-size:12px;color:#666;margin-top:6px;line-height:1.4}
+.readiness-mini{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:10px}
+.r-low{background:#fee2e2;color:#991b1b}
+.r-mid{background:#fef3c7;color:#92400e}
+.r-high{background:#d1fae5;color:#065f46}
+.last-updated-note{font-size:11px;color:#aaa;margin-top:10px;display:flex;align-items:center;gap:6px}
+
+.exam-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:20px;margin-bottom:14px;position:relative;padding-left:24px}
+.accent-bar{position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:12px 0 0 12px}
+.exam-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px}
+.exam-name-wrap{display:flex;align-items:center;gap:8px;flex:1}
+.card-actions{display:flex;gap:6px;flex-shrink:0}
+.icon-btn{width:30px;height:30px;border-radius:7px;border:1px solid #ddd;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:#666}
+.icon-btn:hover{background:#f0f0f0}
+.icon-btn.danger:hover{background:#fee2e2;border-color:#fca5a5;color:#dc2626}
+
+.region-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.region-table th{font-size:11px;font-weight:600;color:#999;text-align:left;padding:6px 10px;border-bottom:1px solid #f0f0f0;background:#fafafa}
+.region-table td{padding:6px 8px;border-bottom:1px solid #f5f5f5;vertical-align:middle}
+.region-table tr:last-child td{border-bottom:none}
+.region-table input,.region-table select{width:100%;padding:6px 8px;font-size:13px;border:1px solid transparent;border-radius:6px;background:transparent;font-family:inherit;color:#1a1a1a}
+.region-table input:hover,.region-table select:hover{border-color:#ddd;background:#fafafa}
+.region-table input:focus,.region-table select:focus{outline:none;border-color:#2563eb;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.row-del{width:28px;text-align:center}
+.row-del button{background:none;border:none;cursor:pointer;color:#bbb;font-size:14px;padding:4px}
+.row-del button:hover{color:#dc2626}
+.add-row-btn{font-size:12px;padding:6px 12px;border:1px dashed #ccc;border-radius:7px;background:none;cursor:pointer;color:#888;margin-top:8px;font-family:inherit;width:100%}
+.add-row-btn:hover{background:#fafafa;border-color:#999;color:#1a1a1a}
+
+.exam-note-field{margin-bottom:10px}
+.exam-note-field label{font-size:11px;color:#999;display:block;margin-bottom:4px}
+.exam-note-field input{width:100%;font-size:12px;padding:6px 10px;border:1px solid #eee;border-radius:6px;background:#fafafa;font-family:inherit;color:#666}
+.exam-note-field input:focus{outline:none;border-color:#2563eb;background:#fff}
+
+.add-exam-btn{width:100%;padding:14px;border:1px dashed #ccc;border-radius:12px;background:none;cursor:pointer;color:#888;font-size:14px;font-family:inherit}
+.add-exam-btn:hover{background:#fff;border-color:#999;color:#1a1a1a}
+
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filter-btn{font-size:12px;padding:5px 14px;border-radius:20px;cursor:pointer;border:1px solid #ddd;background:#fff;color:#888;font-family:inherit}
+.filter-btn.active-f{background:#2563eb;color:#fff;border-color:#2563eb}
+.legend-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;font-size:12px;color:#888}
+.ldot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:1px;background:#ddd}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-dot{position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%}
+.tl-date{font-size:11px;color:#aaa;margin-bottom:2px}
+.tl-title{font-size:13px;font-weight:500}
+.tl-desc{font-size:12px;color:#888;margin-top:2px}
+.tl-empty{font-size:13px;color:#aaa;padding:24px 0}
+
+.remind-card{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start}
+.remind-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.remind-6m{background:#fef3c7}.remind-3m{background:#fce7f3}.remind-1m{background:#fee2e2}
+.remind-body{flex:1}
+.remind-title{font-size:14px;font-weight:500;margin-bottom:4px}
+.remind-sub{font-size:12px;color:#888}
+.remind-right{text-align:right;flex-shrink:0}
+.remind-days{font-size:20px;font-weight:600}
+.remind-days-label{font-size:11px;color:#aaa}
+.remind-note{font-size:11px;padding:3px 8px;border-radius:4px;display:inline-block;margin-top:4px}
+.note-6m{background:#fef9c3;color:#854d0e}.note-3m{background:#fce7f3;color:#9d174d}.note-1m{background:#fee2e2;color:#991b1b}
+
+.form-section{margin-bottom:20px}
+.form-title{font-size:14px;font-weight:600;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #eee}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:#666;margin-bottom:5px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;font-size:14px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#1a1a1a;font-family:inherit}
+.field input[disabled]{background:#f5f4f0;color:#999}
+.field textarea{min-height:80px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.req{color:#dc2626}
+.submit-btn{width:100%;padding:13px;font-size:15px;font-weight:600;background:#2563eb;color:#fff;border:none;border-radius:9px;cursor:pointer;font-family:inherit}
+.submit-btn:hover{background:#1d4ed8}
+.msg-success{background:#d1fae5;border:1px solid #6ee7b7;border-radius:8px;padding:12px 16px;font-size:13px;color:#065f46;display:none;margin-bottom:12px;align-items:center;gap:8px}
+.msg-success.show{display:flex}
+
+.autofill-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:12px;color:#1e40af;display:none}
+.autofill-box.show{display:block}
+.autofill-row{display:flex;justify-content:space-between;padding:3px 0}
+.autofill-row span:first-child{color:#3b82f6}
+.autofill-row span:last-child{font-weight:500;text-align:right}
+
+.readiness-box{background:#fafaf8;border:1px solid #eee;border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.readiness-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.readiness-score{font-size:13px;font-weight:600}
+.readiness-bar-track{width:100%;height:8px;background:#e5e5e5;border-radius:4px;overflow:hidden;margin-bottom:4px}
+.readiness-bar-fill{height:100%;border-radius:4px;transition:width .2s}
+.readiness-items{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:10px}
+.readiness-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#555}
+.readiness-item input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:#2563eb;flex-shrink:0}
+.readiness-item label{cursor:pointer}
+.readiness-label-row{font-size:12px;color:#888;margin-bottom:2px}
+
+.result-row{display:flex;gap:10px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.result-pill{font-size:11px;padding:4px 10px;border-radius:20px;cursor:pointer;border:1px solid #ddd;background:#fff;font-family:inherit}
+.result-pill.active-pass{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+.result-pill.active-fail{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.result-pill.active-pending{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+
+.search-row{display:flex;gap:8px;margin-bottom:16px}
+.search-input-wrap{flex:1;position:relative}
+.search-input-wrap input{width:100%;padding:9px 12px 9px 36px;font-size:14px;border:1px solid #ddd;border-radius:8px;font-family:inherit}
+.search-input-wrap input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#aaa;font-size:14px}
+.search-result-count{font-size:12px;color:#888;margin-bottom:10px}
+
+.reg-table{width:100%;border-collapse:collapse;font-size:13px}
+.reg-table th{font-size:11px;font-weight:600;color:#888;text-align:left;padding:10px 12px;border-bottom:1px solid #eee;background:#f9f9f7;white-space:nowrap}
+.reg-table td{padding:11px 12px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+.reg-table tr:hover td{background:#f9f9f7}
+.reg-table tr.clickable{cursor:pointer}
+.empty-state{text-align:center;padding:48px 16px;color:#aaa;font-size:14px}
+.table-wrap{overflow-x:auto}
+.readiness-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;border-radius:10px;font-weight:500}
+.deadline-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:10px;font-weight:500;margin-top:4px}
+.dc-urgent{background:#fee2e2;color:#991b1b}
+.dc-soon{background:#fef3c7;color:#92400e}
+.dc-ok{background:#f3f4f6;color:#888}
+.result-chip{font-size:11px;padding:3px 9px;border-radius:10px;font-weight:500}
+.rc-pass{background:#d1fae5;color:#065f46}
+.rc-fail{background:#fee2e2;color:#991b1b}
+.rc-pending{background:#dbeafe;color:#1e40af}
+
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px;max-width:420px;width:100%}
+.modal-lg{max-width:640px}
+.modal h3{font-size:16px;margin-bottom:8px}
+.modal p{font-size:13px;color:#666;margin-bottom:16px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.modal-scroll{max-height:70vh;overflow-y:auto;padding-right:4px}
+
+.help-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 16px;font-size:13px;color:#1e40af;margin-bottom:20px;display:flex;gap:10px;align-items:flex-start}
+
+.tracking-subtabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tracking-subtab{font-size:13px;padding:7px 16px;border-radius:20px;cursor:pointer;border:1px solid #ddd;background:#fff;color:#888;font-family:inherit}
+.tracking-subtab.active-t{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.region-group{margin-bottom:24px}
+.region-group-title{font-size:14px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.region-group-count{font-size:11px;color:#999;font-weight:400}
+.student-pill-list{display:flex;flex-wrap:wrap;gap:8px}
+.student-pill{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.student-pill:hover{border-color:#999;background:#fafafa}
+.student-pill .sp-name{font-weight:500}
+.student-pill .sp-meta{color:#999;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>&#9835; 歆動音樂檢定報名管理系統</h1>
+<p class="subtitle">四大檢定時程總覽 &#183; 後台資料維護 &#183; 提醒管理 &#183; 意向登記與準備度追蹤</p>
+
+<div class="top-bar">
+  <span class="save-status" id="save-status">&#10003; 已自動儲存</span>
+  <div class="top-actions">
+    <button class="btn" onclick="exportData()">&#8595; 匯出備份</button>
+    <button class="btn" onclick="document.getElementById('import-file').click()">&#8593; 匯入資料</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn btn-danger" onclick="confirmReset()">重置為預設值</button>
+  </div>
+</div>
+
+<div class="help-box" id="storage-warning-box" style="display:none;background:#fef3c7;border-color:#fcd34d;color:#92400e">
+  <span>&#9888;</span>
+  <span>
+    <strong>偵測到目前頁面沒有先前的學生登記資料。</strong><br>
+    這個系統的資料儲存在瀏覽器裡，<strong>只屬於您現在開啟的這一個檔案路徑</strong>。如果您之前在另一個下載的版本（例如檔名多了 (1)、(2)，或存在不同資料夾）輸入過學生，那些資料不會出現在這份新檔案裡——不是被刪除了，只是被存在另一個檔案的瀏覽器資料中。<br><br>
+    請依下列方式找回：<br>
+    1. 找到您之前輸入學生資料時所開啟的那個 HTML 檔案（檢查瀏覽器分頁標題或下載紀錄）<br>
+    2. 在那個檔案裡點選右上角「&#8595; 匯出備份」，下載 JSON 備份檔<br>
+    3. 回到目前這個頁面，點選「&#8593; 匯入資料」，選擇剛剛匯出的 JSON 檔案<br><br>
+    之後請固定使用<strong>同一個檔案</strong>持續輸入資料，並建議每週點一次「匯出備份」存檔，以免日後再次發生此狀況。
+  </span>
+</div>
+
+<script>
+(function(){
+  try{
+    var raw=localStorage.getItem('music_exam_app_v2')||localStorage.getItem('music_exam_app_v1');
+    var hasData=false;
+    if(raw){
+      var parsed=JSON.parse(raw);
+      if(parsed&&parsed.registrations&&parsed.registrations.length>0)hasData=true;
+    }
+    if(!hasData){
+      document.addEventListener('DOMContentLoaded',function(){
+        document.getElementById('storage-warning-box').style.display='flex';
+      });
+    }
+  }catch(e){}
+})();
+</script>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview')">&#128200; 總覽儀表板</button>
+  <button class="tab" onclick="showTab('dashboard')">&#128736; 資料後台維護</button>
+  <button class="tab" onclick="showTab('timeline')">&#128336; 時間軸</button>
+  <button class="tab" onclick="showTab('reminder')">&#128276; 提醒系統</button>
+  <button class="tab" onclick="showTab('tracking')">&#127919; 考試追蹤</button>
+  <button class="tab" onclick="showTab('register')">&#128203; 意向登記</button>
+  <button class="tab" onclick="showTab('records')">&#128101; 登記紀錄</button>
+</div>
+
+<div id="tab-overview" class="section active">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="ov-stat-exams">0</div><div class="stat-label">檢定項目</div></div>
+    <div class="stat-card"><div class="stat-num" id="ov-stat-open">0</div><div class="stat-label">90天內報名中</div></div>
+    <div class="stat-card"><div class="stat-num" id="ov-stat-remind">0</div><div class="stat-label">30天內到期提醒</div></div>
+    <div class="stat-card"><div class="stat-num" id="ov-stat-regs">0</div><div class="stat-label">已登記學生</div></div>
+  </div>
+
+  <div class="ov-section-title">&#9201; 近期截止日（依時間排序）</div>
+  <div id="ov-upcoming"></div>
+
+  <div class="ov-section-title">&#128202; 四大檢定統整</div>
+  <div id="ov-exam-summary"></div>
+
+  <div class="ov-section-title">&#127919; 學生準備度概況</div>
+  <div id="ov-readiness-summary"></div>
+
+  <p class="last-updated-note"><i>&#8505;</i> 此頁為唯讀統整視圖，欲修改檢定場次資料請至「資料後台維護」頁面。</p>
+</div>
+
+<div id="tab-dashboard" class="section">
+  <div class="help-box">
+    <span>&#128161;</span>
+    <span>此頁為後台資料維護區，所有欄位可直接點擊修改，更動會自動儲存。「意向登記」頁面選擇檢定場次時會自動帶入此處設定的考試日期與地點。</span>
+  </div>
+  <div id="exam-cards-container"></div>
+  <button class="add-exam-btn" onclick="addExam()">&#43; 新增檢定項目</button>
+</div>
+
+<div id="tab-timeline" class="section">
+  <div class="filter-row" id="tl-filters"></div>
+  <div class="legend-row" id="tl-legend"></div>
+  <div class="timeline" id="tl-container"></div>
+</div>
+
+<div id="tab-reminder" class="section">
+  <p style="font-size:13px;color:#888;margin-bottom:16px">系統依各檢定報名截止日自動計算：報名截止前 <strong>6 個月</strong>（初步詢問）、<strong>3 個月</strong>（確認報名）、<strong>1 個月</strong>（催促文件）各提醒一次。修改「資料後台維護」的報名截止日期後，此處會自動更新。</p>
+  <div id="remind-list"></div>
+</div>
+
+<div id="tab-tracking" class="section">
+  <div class="tracking-subtabs">
+    <button class="tracking-subtab active-t" onclick="showTrackingSub('upcoming')" id="tsub-upcoming">&#128276; 臨近考試學生提醒</button>
+    <button class="tracking-subtab" onclick="showTrackingSub('results')" id="tsub-results">&#127942; 各檢定錄取總覽</button>
+  </div>
+
+  <div id="tracking-upcoming">
+    <p style="font-size:13px;color:#888;margin-bottom:16px">列出所有「報名截止日」或「考試日期」在 30 天內的學生，依急迫程度排序。</p>
+    <div id="tracking-upcoming-list"></div>
+  </div>
+
+  <div id="tracking-results" style="display:none">
+    <p style="font-size:13px;color:#888;margin-bottom:16px">依檢定項目與地區分組，呈現已標記「錄取／合格」與「未錄取／不合格」的學生名單。尚未公布結果者不會列入。</p>
+    <div id="tracking-results-list"></div>
+  </div>
+</div>
+
+<div id="tab-register" class="section">
+  <div class="msg-success" id="form-ok">&#10003; 意向登記成功！紀錄已儲存至登記清單。</div>
+  <div class="form-section">
+    <div class="form-title">學生基本資料</div>
+    <div class="field-grid">
+      <div class="field"><label>學生姓名 <span class="req">*</span></label><input type="text" id="f-name" placeholder="例：王小明"></div>
+      <div class="field"><label>就讀學校 / 年級</label><input type="text" id="f-school" placeholder="例：台中市某國小 三年級"></div>
+    </div>
+    <div class="field-grid">
+      <div class="field"><label>聯絡電話 <span class="req">*</span></label><input type="tel" id="f-phone" placeholder="0912-345-678"></div>
+      <div class="field"><label>電子郵件</label><input type="email" id="f-email" placeholder="example@email.com"></div>
+    </div>
+  </div>
+  <div class="form-section">
+    <div class="form-title">指導老師資料</div>
+    <div class="field-grid">
+      <div class="field"><label>指導老師姓名 <span class="req">*</span></label><input type="text" id="f-teacher" placeholder="例：李老師"></div>
+      <div class="field"><label>老師聯絡電話</label><input type="text" id="f-tphone" placeholder="選填"></div>
+    </div>
+  </div>
+  <div class="form-section">
+    <div class="form-title">報名檢定資料</div>
+    <div class="field-grid">
+      <div class="field">
+        <label>選擇檢定項目 <span class="req">*</span></label>
+        <select id="f-exam" onchange="onFExamChange()"><option value="">— 請選擇 —</option></select>
+      </div>
+      <div class="field">
+        <label>選擇場次 / 地區 <span class="req">*</span></label>
+        <select id="f-region" onchange="onFRegionChange()"><option value="">— 請先選擇檢定項目 —</option></select>
+      </div>
+    </div>
+
+    <div class="autofill-box" id="f-autofill-box">
+      <div class="autofill-row"><span>考試日期</span><span id="af-date">—</span></div>
+      <div class="autofill-row"><span>地點</span><span id="af-venue">—</span></div>
+      <div class="autofill-row"><span>報名截止日</span><span id="af-deadline">—</span></div>
+      <div class="autofill-row"><span>目前狀態</span><span id="af-status">—</span></div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field"><label>報名科目 / 組別 <span class="req">*</span></label><input type="text" id="f-subject" placeholder="例：爵士鼓 國小高年級組"></div>
+      <div class="field"><label>報名等級</label><input type="text" id="f-level" placeholder="例：Grade 3、第 5 級、5 組"></div>
+    </div>
+    <div class="field"><label>備註 / 意向說明</label><textarea id="f-note" placeholder="例：目前學到第三首曲目，老師評估可報名，需確認選曲"></textarea></div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-title">&#127919; 報名資料準備度評估</div>
+    <div class="readiness-box">
+      <div class="readiness-label-row">準備進度（依勾選自動計算）</div>
+      <div class="readiness-row">
+        <div style="flex:1;margin-right:12px">
+          <div class="readiness-bar-track"><div class="readiness-bar-fill" id="f-readiness-bar" style="width:0%;background:#dc2626"></div></div>
+        </div>
+        <div class="readiness-score" id="f-readiness-score">0%</div>
+      </div>
+      <div class="readiness-items" id="f-readiness-items">
+        <div class="readiness-item"><input type="checkbox" id="f-r1"><label for="f-r1">報名表已填寫</label></div>
+        <div class="readiness-item"><input type="checkbox" id="f-r2"><label for="f-r2">繳費已完成</label></div>
+        <div class="readiness-item"><input type="checkbox" id="f-r3"><label for="f-r3">學生證 / 在籍證明已備妥</label></div>
+        <div class="readiness-item"><input type="checkbox" id="f-r4"><label for="f-r4">演奏曲目 / 考試科目已確認</label></div>
+        <div class="readiness-item"><input type="checkbox" id="f-r5"><label for="f-r5">指導老師已確認可報名</label></div>
+        <div class="readiness-item"><input type="checkbox" id="f-r6"><label for="f-r6">其他附件（照片等）已備妥</label></div>
+      </div>
+    </div>
+    <div class="field"><label>準備度備註（選填）</label><input type="text" id="f-readiness-note" placeholder="例：曲目仍在練習中，預計下週可定案"></div>
+  </div>
+
+  <button class="submit-btn" onclick="submitForm()">送出意向登記</button>
+</div>
+
+<div id="tab-records" class="section">
+  <div class="search-row">
+    <div class="search-input-wrap">
+      <span class="search-icon">&#128269;</span>
+      <input type="text" id="rec-search" placeholder="搜尋學生姓名、指導老師、檢定項目或科目..." oninput="renderRecords()">
+    </div>
+    <button class="btn" onclick="openExcelModal()">&#128190; 匯出 Excel</button>
+    <button class="btn btn-danger" onclick="clearAllRegs()">清除全部</button>
+  </div>
+  <div class="search-result-count" id="rec-count-label"></div>
+  <div id="records-wrap"></div>
+</div>
+
+</div>
+
+<div class="modal-bg" id="reset-modal">
+  <div class="modal">
+    <h3>確定重置為預設值？</h3>
+    <p>此動作將清除所有手動編輯過的檢定資料與登記紀錄，恢復成系統初始範例資料，且無法復原。建議先匯出備份。</p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeResetModal()">取消</button>
+      <button class="btn btn-danger" onclick="doReset()">確定重置</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="excel-modal">
+  <div class="modal">
+    <h3>匯出 Excel</h3>
+    <p>依「登記日期」選擇要匯出的時間區段，留空表示不限制。匯出檔案為 CSV 格式，可直接用 Excel 開啟。</p>
+    <div class="field"><label>開始日期</label><input type="date" id="xls-start"></div>
+    <div class="field"><label>結束日期</label><input type="date" id="xls-end"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeExcelModal()">取消</button>
+      <button class="btn btn-primary" onclick="doExportExcel()">匯出</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="edit-reg-modal">
+  <div class="modal modal-lg">
+    <h3>編輯登記資料</h3>
+    <div class="modal-scroll">
+      <div class="form-section">
+        <div class="form-title">學生基本資料</div>
+        <div class="field-grid">
+          <div class="field"><label>學生姓名 <span class="req">*</span></label><input type="text" id="e-name"></div>
+          <div class="field"><label>就讀學校 / 年級</label><input type="text" id="e-school"></div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>聯絡電話 <span class="req">*</span></label><input type="tel" id="e-phone"></div>
+          <div class="field"><label>電子郵件</label><input type="email" id="e-email"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-title">指導老師資料</div>
+        <div class="field-grid">
+          <div class="field"><label>指導老師姓名 <span class="req">*</span></label><input type="text" id="e-teacher"></div>
+          <div class="field"><label>老師聯絡電話</label><input type="text" id="e-tphone"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-title">報名檢定資料</div>
+        <div class="field-grid">
+          <div class="field"><label>檢定項目 <span class="req">*</span></label><select id="e-exam" onchange="onEExamChange()"></select></div>
+          <div class="field"><label>場次 / 地區 <span class="req">*</span></label><select id="e-region" onchange="onERegionChange()"></select></div>
+        </div>
+        <div class="autofill-box" id="e-autofill-box">
+          <div class="autofill-row"><span>考試日期</span><span id="eaf-date">—</span></div>
+          <div class="autofill-row"><span>地點</span><span id="eaf-venue">—</span></div>
+          <div class="autofill-row"><span>報名截止日</span><span id="eaf-deadline">—</span></div>
+          <div class="autofill-row"><span>目前狀態</span><span id="eaf-status">—</span></div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>報名科目 / 組別 <span class="req">*</span></label><input type="text" id="e-subject"></div>
+          <div class="field"><label>報名等級</label><input type="text" id="e-level"></div>
+        </div>
+        <div class="field"><label>備註 / 意向說明</label><textarea id="e-note"></textarea></div>
+      </div>
+      <div class="form-section">
+        <div class="form-title">&#127919; 報名資料準備度評估</div>
+        <div class="readiness-box">
+          <div class="readiness-row">
+            <div style="flex:1;margin-right:12px">
+              <div class="readiness-bar-track"><div class="readiness-bar-fill" id="e-readiness-bar" style="width:0%"></div></div>
+            </div>
+            <div class="readiness-score" id="e-readiness-score">0%</div>
+          </div>
+          <div class="readiness-items" id="e-readiness-items">
+            <div class="readiness-item"><input type="checkbox" id="e-r1"><label for="e-r1">報名表已填寫</label></div>
+            <div class="readiness-item"><input type="checkbox" id="e-r2"><label for="e-r2">繳費已完成</label></div>
+            <div class="readiness-item"><input type="checkbox" id="e-r3"><label for="e-r3">學生證 / 在籍證明已備妥</label></div>
+            <div class="readiness-item"><input type="checkbox" id="e-r4"><label for="e-r4">演奏曲目 / 考試科目已確認</label></div>
+            <div class="readiness-item"><input type="checkbox" id="e-r5"><label for="e-r5">指導老師已確認可報名</label></div>
+            <div class="readiness-item"><input type="checkbox" id="e-r6"><label for="e-r6">其他附件（照片等）已備妥</label></div>
+          </div>
+        </div>
+        <div class="field"><label>準備度備註（選填）</label><input type="text" id="e-readiness-note"></div>
+      </div>
+      <div class="form-section">
+        <div class="form-title">&#127942; 考試結果</div>
+        <div class="result-row">
+          <button type="button" class="result-pill" id="e-result-pending" onclick="setEResult('pending')">尚未公布</button>
+          <button type="button" class="result-pill" id="e-result-pass" onclick="setEResult('pass')">已錄取 / 合格</button>
+          <button type="button" class="result-pill" id="e-result-fail" onclick="setEResult('fail')">未錄取 / 不合格</button>
+        </div>
+        <div class="field" style="margin-top:8px"><label>結果備註（選填）</label><input type="text" id="e-result-note" placeholder="例：總決賽晉級資格、成績分數等"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="deleteRegFromModal()" style="margin-right:auto">刪除此筆登記</button>
+      <button class="btn" onclick="closeEditModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveRegEdit()">儲存變更</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="view-reg-modal">
+  <div class="modal">
+    <h3 id="view-reg-name">學生資料</h3>
+    <div id="view-reg-body" style="font-size:13px;color:#444;line-height:1.8"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeViewModal()">關閉</button>
+      <button class="btn btn-primary" onclick="editFromView()">編輯此筆</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var STORAGE_KEY='music_exam_app_v2';
+var COLOR_PALETTE=['#d85a30','#2563eb','#059669','#7c3aed','#d4537e','#0891b2','#ca8a04','#dc2626'];
+var READINESS_FIELDS=['r1','r2','r3','r4','r5','r6'];
+
+var DEFAULT_DATA={
+  exams:[
+    {
+      id:'asian', name:'亞洲盃國際音樂大賽', instrument:'爵士鼓（台中場）', color:'#d85a30', url:'https://www.asianmusic.com.tw',
+      note:'演奏自選曲一首，時間以3分鐘為限。報名後請至官網或Line確認場次。',
+      regions:[
+        {region:'台中地區', date:'2026/08/01&02(六、日)', venue:'大墩文化中心(暫訂)', deadline:'2026/07/21', status:'陸續報名中'},
+        {region:'桃園地區', date:'2026/05/30、31', venue:'中央大學音樂廳', deadline:'2026/05/20', status:'陸續報名中'},
+        {region:'大台北區', date:'2026/07/18&19', venue:'台北教育大學(雨賢廳)', deadline:'2026/07/07', status:'陸續報名中'}
+      ]
+    },
+    {
+      id:'rsl', name:'RSL 國際音樂表演藝術檢定', instrument:'各樂器及演唱', color:'#2563eb', url:'https://www.rockschool.com.tw',
+      note:'全年共四次考季，確切日期由官網於考季前公告，報名後三日內繳費。',
+      regions:[
+        {region:'春季考季', date:'2026/03–04月', venue:'官網線上報名', deadline:'依官網公告', status:'尚未開放'},
+        {region:'暑期考季', date:'2026/07–08月', venue:'官網線上報名', deadline:'依官網公告', status:'尚未開放'}
+      ]
+    },
+    {
+      id:'iec', name:'IEC/IPPEC 國際鋼琴演奏暨樂理檢定', instrument:'鋼琴演奏、樂理', color:'#059669', url:'http://www.ippec.org',
+      note:'演奏檢定固定每年7-8月；樂理檢定固定3月及11月。報名請向指導老師或總會詢問。',
+      regions:[
+        {region:'鋼琴演奏檢定', date:'2026年7-8月', venue:'依官網公告', deadline:'依官網公告', status:'尚未開放'},
+        {region:'樂理檢定(春季)', date:'2026年3月', venue:'依官網公告', deadline:'依官網公告', status:'尚未開放'}
+      ]
+    },
+    {
+      id:'vienna', name:'維也納音樂教育晉級檢定', instrument:'小提琴、長笛', color:'#7c3aed', url:'https://vienna-art.com.tw',
+      note:'每年上下半年各一次，台中場地點請留意官網公告（曾用台中教育大學/東海大學/逢甲大學等場地）。',
+      regions:[
+        {region:'台中區(上半年)', date:'2026/05/02-03', venue:'東海大學第二教學區', deadline:'2026/04/01', status:'已截止'},
+        {region:'台中區(下半年)', date:'2026/10/31-11/01', venue:'依官網公告', deadline:'2026/10/01', status:'尚未開放'}
+      ]
+    }
+  ],
+  registrations:[]
+};
+
+var DATA=loadData();
+var currentEditId=null;
+var currentViewId=null;
+var currentEResult='pending';
+
+function loadData(){
+  try{
+    var raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      var parsed=JSON.parse(raw);
+      if(parsed&&parsed.exams)return parsed;
+    }
+    var oldRaw=localStorage.getItem('music_exam_app_v1');
+    if(oldRaw){
+      var oldParsed=JSON.parse(oldRaw);
+      if(oldParsed&&oldParsed.exams)return oldParsed;
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(DATA));
+    var s=document.getElementById('save-status');
+    s.innerHTML='&#10003; 已自動儲存';
+    s.style.color='#16a34a';
+  }catch(e){
+    var s=document.getElementById('save-status');
+    s.innerHTML='&#9888; 儲存失敗';
+    s.style.color='#dc2626';
+  }
+}
+
+function showTab(t){
+  var tabs=['overview','dashboard','timeline','reminder','tracking','register','records'];
+  tabs.forEach(function(n,i){
+    document.querySelectorAll('.tab')[i].classList.toggle('active',n===t);
+    document.getElementById('tab-'+n).classList.toggle('active',n===t);
+  });
+  if(t==='overview')renderOverview();
+  if(t==='timeline')renderTimeline('all');
+  if(t==='reminder')renderReminders();
+  if(t==='tracking')renderTracking();
+  if(t==='register'){populateExamSelect();onFExamChange();updateReadinessUI('f');}
+  if(t==='records')renderRecords();
+  renderStats();
+}
+
+function daysUntil(dateStr){
+  if(!dateStr)return null;
+  var cleaned=dateStr.replace(/年/g,'-').replace(/月/g,'-').replace(/日/g,'')
+    .replace(/\//g,'-').replace(/\s/g,'').replace(/&\d+/g,'')
+    .replace(/（.+?）/g,'').replace(/\(.+?\)/g,'').trim();
+  var m=cleaned.match(/(\d{4}-\d{1,2}-\d{1,2})/);
+  if(!m)return null;
+  var d=new Date(m[1]);
+  if(isNaN(d))return null;
+  return Math.round((d-new Date())/86400000);
+}
+
+function renderStats(){
+  var openCount=0,remindCount=0;
+  DATA.exams.forEach(function(e){
+    (e.regions||[]).forEach(function(r){
+      var d=daysUntil(r.deadline);
+      if(d!==null&&d>=0&&d<=90)openCount++;
+      if(d!==null&&d>=0&&d<=30)remindCount++;
+    });
+  });
+  document.getElementById('ov-stat-exams').textContent=DATA.exams.length;
+  document.getElementById('ov-stat-open').textContent=openCount;
+  document.getElementById('ov-stat-remind').textContent=remindCount;
+  document.getElementById('ov-stat-regs').textContent=DATA.registrations.length;
+}
+
+function findExamByName(name){
+  for(var i=0;i<DATA.exams.length;i++){
+    if(DATA.exams[i].name===name)return DATA.exams[i];
+  }
+  return null;
+}
+function findRegionInExam(exam,regionName){
+  if(!exam||!exam.regions)return null;
+  for(var i=0;i<exam.regions.length;i++){
+    if(exam.regions[i].region===regionName)return exam.regions[i];
+  }
+  return null;
+}
+function regUrgency(reg){
+  var exam=findExamByName(reg.exam);
+  var region=exam?findRegionInExam(exam,reg.region):null;
+  if(!region)return null;
+  var deadlineDays=daysUntil(region.deadline);
+  var examDays=daysUntil(region.date);
+  var candidates=[];
+  if(deadlineDays!==null&&deadlineDays>=0)candidates.push({type:'報名截止',days:deadlineDays,date:region.deadline});
+  if(examDays!==null&&examDays>=0)candidates.push({type:'考試日期',days:examDays,date:region.date});
+  if(!candidates.length)return null;
+  candidates.sort(function(a,b){return a.days-b.days;});
+  return candidates[0];
+}
+
+function calcReadiness(reg){
+  if(!reg||!reg.readiness)return 0;
+  var checked=READINESS_FIELDS.filter(function(k){return reg.readiness[k];}).length;
+  return Math.round(checked/READINESS_FIELDS.length*100);
+}
+function readinessColor(pct){
+  if(pct>=80)return'#16a34a';
+  if(pct>=40)return'#d97706';
+  return'#dc2626';
+}
+function readinessLevel(pct){
+  if(pct>=80)return{cls:'r-high',label:'準備充足'};
+  if(pct>=40)return{cls:'r-mid',label:'準備中'};
+  return{cls:'r-low',label:'尚待準備'};
+}
+function updateReadinessUI(prefix){
+  var checked=0;
+  READINESS_FIELDS.forEach(function(k){
+    if(document.getElementById(prefix+'-'+k).checked)checked++;
+  });
+  var pct=Math.round(checked/READINESS_FIELDS.length*100);
+  document.getElementById(prefix+'-readiness-bar').style.width=pct+'%';
+  document.getElementById(prefix+'-readiness-bar').style.background=readinessColor(pct);
+  document.getElementById(prefix+'-readiness-score').textContent=pct+'%';
+}
+function bindReadinessListeners(prefix){
+  READINESS_FIELDS.forEach(function(k){
+    document.getElementById(prefix+'-'+k).onchange=function(){updateReadinessUI(prefix);};
+  });
+}
+bindReadinessListeners('f');
+bindReadinessListeners('e');
+
+var STATUS_COLORS={
+  '已截止':{bg:'#f3f4f6',fg:'#6b7280'},
+  '尚未開放':{bg:'#dbeafe',fg:'#1e40af'},
+  '報名額滿':{bg:'#fee2e2',fg:'#991b1b'}
+};
+function statusInfo(deadline,status){
+  // 後台手動設定的「已截止／尚未開放／報名額滿」一律優先採用，不被日期計算覆蓋
+  if(status&&STATUS_COLORS[status]){
+    return{label:status,bg:STATUS_COLORS[status].bg,fg:STATUS_COLORS[status].fg};
+  }
+  var d=daysUntil(deadline);
+  if(d!==null){
+    if(d<0)return{label:'已截止',bg:'#f3f4f6',fg:'#6b7280'};
+    if(d<=14)return{label:d+'天後截止',bg:'#fef3c7',fg:'#92400e'};
+    if(d<=90)return{label:'報名中',bg:'#d1fae5',fg:'#065f46'};
+    return{label:'尚未開放',bg:'#dbeafe',fg:'#1e40af'};
+  }
+  return{label:status||'尚未開放',bg:'#dbeafe',fg:'#1e40af'};
+}
+
+function renderOverview(){
+  renderStats();
+
+  var allDeadlines=[];
+  DATA.exams.forEach(function(e){
+    (e.regions||[]).forEach(function(r){
+      var d=daysUntil(r.deadline);
+      if(d===null||d<0)return;
+      allDeadlines.push({exam:e.name,region:r.region,days:d,deadline:r.deadline,color:e.color});
+    });
+  });
+  allDeadlines.sort(function(a,b){return a.days-b.days;});
+  var upcomingHtml='';
+  if(!allDeadlines.length){
+    upcomingHtml='<div class="ov-empty">目前無即將到來的報名截止日</div>';
+  }else{
+    upcomingHtml='<div class="upcoming-strip">';
+    allDeadlines.slice(0,6).forEach(function(it){
+      upcomingHtml+='<div class="upcoming-pill" style="border-left:3px solid '+it.color+'">';
+      upcomingHtml+='<div class="p-days">'+it.days+'天</div>';
+      upcomingHtml+='<div class="p-label">截止日 '+escHtml(it.deadline)+'</div>';
+      upcomingHtml+='<div class="p-name">'+escHtml(it.exam)+'<br>'+escHtml(it.region)+'</div>';
+      upcomingHtml+='</div>';
+    });
+    upcomingHtml+='</div>';
+  }
+  document.getElementById('ov-upcoming').innerHTML=upcomingHtml;
+
+  var examHtml='';
+  if(!DATA.exams.length){
+    examHtml='<div class="ov-empty">尚無檢定資料，請至「資料後台維護」新增。</div>';
+  }
+  DATA.exams.forEach(function(e){
+    var regs=e.regions||[];
+    var badgeInfo;
+    if(regs.length){
+      // 找出最值得呈現的場次：優先顯示「報名中／即將截止」，其次「尚未開放」，
+      // 再來「報名額滿」，最後才是「已截止」（避免某場次已截止就蓋過其他仍開放的場次）
+      var rankOf=function(label){
+        if(label==='已截止')return 4;
+        if(label==='報名額滿')return 3;
+        if(label==='尚未開放')return 2;
+        return 1; // 報名中 / X天後截止
+      };
+      var best=null,bestRank=99,bestDays=99999;
+      regs.forEach(function(r){
+        var si=statusInfo(r.deadline,r.status);
+        var rank=rankOf(si.label);
+        var d=daysUntil(r.deadline);
+        var days=(d!==null&&d>=0)?d:99999;
+        if(rank<bestRank||(rank===bestRank&&days<bestDays)){
+          best=si;bestRank=rank;bestDays=days;
+        }
+      });
+      badgeInfo=best;
+    }else{
+      badgeInfo={label:'尚未開放',bg:STATUS_COLORS['尚未開放'].bg,fg:STATUS_COLORS['尚未開放'].fg};
+    }
+
+    examHtml+='<div class="ov-card"><div class="accent-bar" style="background:'+e.color+'"></div>';
+    examHtml+='<div class="ov-card-head"><div><div class="ov-name">'+escHtml(e.name)+'</div><div class="ov-sub">'+escHtml(e.instrument||'')+'</div></div>';
+    examHtml+='<span class="ov-badge" style="background:'+badgeInfo.bg+';color:'+badgeInfo.fg+'">'+escHtml(badgeInfo.label)+'</span></div>';
+
+    if(!regs.length){
+      examHtml+='<div class="ov-empty" style="padding:8px 0">尚無場次資料</div>';
+    }else{
+      examHtml+='<table class="ov-mini-table"><tbody>';
+      regs.forEach(function(r){
+        var si=statusInfo(r.deadline,r.status);
+        examHtml+='<tr><td class="ov-mini-region">'+escHtml(r.region)+'</td>';
+        examHtml+='<td class="ov-mini-meta">考試：'+escHtml(r.date||'未設定')+'</td>';
+        examHtml+='<td class="ov-mini-meta">截止：'+escHtml(r.deadline||'未設定')+'</td>';
+        examHtml+='<td style="text-align:right"><span class="ov-badge" style="background:'+si.bg+';color:'+si.fg+'">'+escHtml(si.label)+'</span></td></tr>';
+      });
+      examHtml+='</tbody></table>';
+    }
+    if(e.note){
+      examHtml+='<div style="font-size:12px;color:#999;margin-top:10px">&#128161; '+escHtml(e.note)+'</div>';
+    }
+    examHtml+='</div>';
+  });
+  document.getElementById('ov-exam-summary').innerHTML=examHtml;
+
+  var regs=DATA.registrations;
+  var readinessHtml='';
+  if(!regs.length){
+    readinessHtml='<div class="ov-empty">尚無學生登記資料</div>';
+  }else{
+    var avg=Math.round(regs.reduce(function(s,r){return s+calcReadiness(r);},0)/regs.length);
+    var low=regs.filter(function(r){return calcReadiness(r)<40;}).length;
+    var mid=regs.filter(function(r){var p=calcReadiness(r);return p>=40&&p<80;}).length;
+    var high=regs.filter(function(r){return calcReadiness(r)>=80;}).length;
+
+    readinessHtml+='<div class="ov-card">';
+    readinessHtml+='<div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:14px">';
+    readinessHtml+='<div><div style="font-size:22px;font-weight:600">'+avg+'%</div><div style="font-size:12px;color:#888">平均準備度</div></div>';
+    readinessHtml+='<div><div style="font-size:22px;font-weight:600;color:#dc2626">'+low+'</div><div style="font-size:12px;color:#888">尚待準備（&lt;40%）</div></div>';
+    readinessHtml+='<div><div style="font-size:22px;font-weight:600;color:#d97706">'+mid+'</div><div style="font-size:12px;color:#888">準備中（40–79%）</div></div>';
+    readinessHtml+='<div><div style="font-size:22px;font-weight:600;color:#16a34a">'+high+'</div><div style="font-size:12px;color:#888">準備充足（&ge;80%）</div></div>';
+    readinessHtml+='</div>';
+
+    var needAttention=regs.filter(function(r){return calcReadiness(r)<80;})
+      .sort(function(a,b){return calcReadiness(a)-calcReadiness(b);});
+    if(needAttention.length){
+      readinessHtml+='<div style="font-size:12px;color:#999;margin-bottom:8px">需留意（準備度未達80%）：</div>';
+      readinessHtml+='<table class="ov-mini-table"><tbody>';
+      needAttention.slice(0,8).forEach(function(r){
+        var pct=calcReadiness(r);
+        var lv=readinessLevel(pct);
+        readinessHtml+='<tr><td class="ov-mini-region">'+escHtml(r.name)+'</td>';
+        readinessHtml+='<td class="ov-mini-meta">'+escHtml(r.exam)+'</td>';
+        readinessHtml+='<td class="ov-mini-meta">指導老師：'+escHtml(r.teacher)+'</td>';
+        readinessHtml+='<td style="text-align:right"><span class="readiness-mini '+lv.cls+'">'+pct+'%</span></td></tr>';
+      });
+      readinessHtml+='</tbody></table>';
+      if(needAttention.length>8){
+        readinessHtml+='<div style="font-size:11px;color:#aaa;margin-top:8px">還有 '+(needAttention.length-8)+' 筆，請至「登記紀錄」查看完整清單</div>';
+      }
+    }else{
+      readinessHtml+='<div style="font-size:12px;color:#16a34a">&#10003; 所有學生準備度皆達80%以上</div>';
+    }
+    readinessHtml+='</div>';
+  }
+  document.getElementById('ov-readiness-summary').innerHTML=readinessHtml;
+}
+
+function renderExamCards(){
+  var c=document.getElementById('exam-cards-container');
+  var html='';
+  DATA.exams.forEach(function(exam,ei){
+    html+='<div class="exam-card">';
+    html+='<div class="accent-bar" style="background:'+exam.color+'"></div>';
+    html+='<div class="exam-card-head">';
+    html+='<div class="exam-name-wrap" style="flex-direction:column;align-items:flex-start;gap:2px">';
+    html+='<input value="'+escAttr(exam.name)+'" oninput="updateExamField('+ei+',\'name\',this.value)" style="font-size:16px;font-weight:600;border:none;background:transparent;padding:2px 4px;border-radius:6px;width:100%" onfocus="this.style.background=\'#fafafa\'" onblur="this.style.background=\'transparent\'">';
+    html+='<input value="'+escAttr(exam.instrument)+'" oninput="updateExamField('+ei+',\'instrument\',this.value)" style="font-size:12px;color:#888;border:none;background:transparent;padding:2px 4px;border-radius:6px;width:100%" onfocus="this.style.background=\'#fafafa\'" onblur="this.style.background=\'transparent\'">';
+    html+='</div>';
+    html+='<div class="card-actions">';
+    html+='<button class="icon-btn" title="變更顏色" onclick="cycleColor('+ei+')">&#127912;</button>';
+    html+='<button class="icon-btn danger" title="刪除此檢定" onclick="deleteExam('+ei+')">&#128465;</button>';
+    html+='</div></div>';
+
+    html+='<div class="exam-note-field"><label>官網連結</label><input value="'+escAttr(exam.url)+'" oninput="updateExamField('+ei+',\'url\',this.value)" placeholder="https://..."></div>';
+    html+='<div class="exam-note-field"><label>備註說明</label><input value="'+escAttr(exam.note||'')+'" oninput="updateExamField('+ei+',\'note\',this.value)" placeholder="補充說明，如報名規則、注意事項"></div>';
+
+    html+='<table class="region-table"><thead><tr><th style="width:18%">地區 / 組別</th><th style="width:20%">比賽 / 考試日期</th><th style="width:16%">報名截止日</th><th style="width:18%">地點</th><th style="width:14%">狀態</th><th class="row-del"></th></tr></thead><tbody>';
+    (exam.regions||[]).forEach(function(r,ri){
+      html+='<tr>';
+      html+='<td><input value="'+escAttr(r.region)+'" oninput="updateRegionField('+ei+','+ri+',\'region\',this.value)"></td>';
+      html+='<td><input value="'+escAttr(r.date)+'" oninput="updateRegionField('+ei+','+ri+',\'date\',this.value)" placeholder="2026/08/01&02"></td>';
+      html+='<td><input value="'+escAttr(r.deadline)+'" oninput="updateRegionField('+ei+','+ri+',\'deadline\',this.value)" placeholder="2026/07/21"></td>';
+      html+='<td><input value="'+escAttr(r.venue)+'" oninput="updateRegionField('+ei+','+ri+',\'venue\',this.value)"></td>';
+      html+='<td>'+statusSelectHtml(ei,ri,r.status)+'</td>';
+      html+='<td class="row-del"><button onclick="deleteRegion('+ei+','+ri+')" title="刪除此列">&#10005;</button></td>';
+      html+='</tr>';
+    });
+    html+='</tbody></table>';
+    html+='<button class="add-row-btn" onclick="addRegion('+ei+')">&#43; 新增場次 / 地區</button>';
+    html+='</div>';
+  });
+  c.innerHTML=html;
+}
+
+function statusSelectHtml(ei,ri,current){
+  var options=['陸續報名中','尚未開放','已截止','報名額滿'];
+  var html='<select onchange="updateRegionField('+ei+','+ri+',\'status\',this.value)">';
+  options.forEach(function(o){
+    html+='<option'+(o===current?' selected':'')+'>'+o+'</option>';
+  });
+  if(options.indexOf(current)===-1&&current){
+    html+='<option selected>'+escHtml(current)+'</option>';
+  }
+  html+='</select>';
+  return html;
+}
+
+function escAttr(s){return(s||'').toString().replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function escHtml(s){return(s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function updateExamField(ei,field,val){
+  DATA.exams[ei][field]=val;
+  saveData();
+  if(field==='name')populateExamSelect();
+}
+function updateRegionField(ei,ri,field,val){
+  DATA.exams[ei].regions[ri][field]=val;
+  saveData();
+  renderStats();
+}
+function addRegion(ei){
+  DATA.exams[ei].regions.push({region:'新場次',date:'',venue:'',deadline:'',status:'尚未開放'});
+  saveData();renderExamCards();renderStats();
+}
+function deleteRegion(ei,ri){
+  DATA.exams[ei].regions.splice(ri,1);
+  saveData();renderExamCards();renderStats();
+}
+function cycleColor(ei){
+  var cur=DATA.exams[ei].color;
+  var idx=COLOR_PALETTE.indexOf(cur);
+  DATA.exams[ei].color=COLOR_PALETTE[(idx+1)%COLOR_PALETTE.length];
+  saveData();renderExamCards();
+}
+function addExam(){
+  var newColor=COLOR_PALETTE[DATA.exams.length%COLOR_PALETTE.length];
+  DATA.exams.push({
+    id:'exam_'+Date.now(), name:'新檢定項目', instrument:'', color:newColor, url:'', note:'',
+    regions:[{region:'場次一',date:'',venue:'',deadline:'',status:'尚未開放'}]
+  });
+  saveData();renderExamCards();renderStats();populateExamSelect();
+}
+function deleteExam(ei){
+  if(confirm('確定刪除「'+DATA.exams[ei].name+'」？此動作無法復原。')){
+    DATA.exams.splice(ei,1);
+    saveData();renderExamCards();renderStats();populateExamSelect();
+  }
+}
+
+function renderTimeline(filter){
+  var filters='<button class="filter-btn'+(filter==='all'?' active-f':'')+'" onclick="filterTL(\'all\')">全部</button>';
+  var legend='';
+  DATA.exams.forEach(function(e){
+    filters+='<button class="filter-btn'+(filter===e.id?' active-f':'')+'" style="border-left:3px solid '+e.color+'" onclick="filterTL(\''+e.id+'\')">'+escHtml(e.name.length>8?e.name.slice(0,8)+'…':e.name)+'</button>';
+    legend+='<span><span class="ldot" style="background:'+e.color+'"></span>'+escHtml(e.name)+'</span>';
+  });
+  document.getElementById('tl-filters').innerHTML=filters;
+  document.getElementById('tl-legend').innerHTML=legend;
+
+  var items=[];
+  DATA.exams.forEach(function(e){
+    if(filter!=='all'&&filter!==e.id)return;
+    (e.regions||[]).forEach(function(r){
+      items.push({sortKey:r.deadline||r.date||'',examName:e.name,color:e.color,region:r.region,date:r.date,deadline:r.deadline,venue:r.venue,status:r.status});
+    });
+  });
+
+  if(!items.length){
+    document.getElementById('tl-container').innerHTML='<div class="tl-empty">無符合條件的時程資料，請至「資料後台維護」新增場次。</div>';
+    return;
+  }
+
+  var html='';
+  items.forEach(function(it){
+    var si=statusInfo(it.deadline,it.status);
+    html+='<div class="tl-item"><div class="tl-dot" style="background:'+it.color+'"></div>';
+    html+='<div class="tl-date">報名截止：'+escHtml(it.deadline||'未設定')+'</div>';
+    html+='<div class="tl-title">'+escHtml(it.examName)+' — '+escHtml(it.region)+' <span class="ov-badge" style="background:'+si.bg+';color:'+si.fg+'">'+escHtml(si.label)+'</span></div>';
+    html+='<div class="tl-desc">考試日期：'+escHtml(it.date||'未設定')+(it.venue?' ｜ 地點：'+escHtml(it.venue):'')+'</div>';
+    html+='</div>';
+  });
+  document.getElementById('tl-container').innerHTML=html;
+}
+function filterTL(f){renderTimeline(f);}
+
+function renderReminders(){
+  var reminders=[];
+  DATA.exams.forEach(function(e){
+    (e.regions||[]).forEach(function(r){
+      var d=daysUntil(r.deadline);
+      if(d===null)return;
+      var level=d<=30?'1m':d<=90?'3m':d<=180?'6m':null;
+      if(!level)return;
+      reminders.push({exam:e.name,region:r.region,deadline:r.deadline,days:d,level:level,color:e.color});
+    });
+  });
+  reminders.sort(function(a,b){return a.days-b.days;});
+
+  if(!reminders.length){
+    document.getElementById('remind-list').innerHTML='<div class="tl-empty">目前 180 天內沒有即將到期的報名截止日。</div>';
+    return;
+  }
+  var icons={'6m':'&#128204;','3m':'&#128197;','1m':'&#128276;'};
+  var bgCls={'6m':'remind-6m','3m':'remind-3m','1m':'remind-1m'};
+  var noteCls={'6m':'note-6m','3m':'note-3m','1m':'note-1m'};
+  var labels={'6m':'6個月前提醒','3m':'3個月前提醒','1m':'1個月前提醒'};
+  var html='';
+  reminders.forEach(function(r){
+    html+='<div class="remind-card" style="border-left:3px solid '+r.color+'">';
+    html+='<div class="remind-icon '+bgCls[r.level]+'">'+icons[r.level]+'</div>';
+    html+='<div class="remind-body"><div class="remind-title">'+escHtml(r.exam)+' — '+escHtml(r.region)+'</div>';
+    html+='<span class="remind-note '+noteCls[r.level]+'">'+labels[r.level]+' ｜ 截止日：'+escHtml(r.deadline)+'</span></div>';
+    html+='<div class="remind-right"><div class="remind-days">'+(r.days<=0?'已截止':r.days+'天')+'</div><div class="remind-days-label">距截止日</div></div>';
+    html+='</div>';
+  });
+  document.getElementById('remind-list').innerHTML=html;
+}
+
+function showTrackingSub(which){
+  document.getElementById('tsub-upcoming').classList.toggle('active-t',which==='upcoming');
+  document.getElementById('tsub-results').classList.toggle('active-t',which==='results');
+  document.getElementById('tracking-upcoming').style.display=which==='upcoming'?'block':'none';
+  document.getElementById('tracking-results').style.display=which==='results'?'block':'none';
+}
+
+function renderTracking(){
+  renderTrackingUpcoming();
+  renderTrackingResults();
+}
+
+function renderTrackingUpcoming(){
+  var items=[];
+  DATA.registrations.forEach(function(reg){
+    var urgency=regUrgency(reg);
+    if(!urgency||urgency.days>30)return;
+    items.push({reg:reg,urgency:urgency});
+  });
+  items.sort(function(a,b){return a.urgency.days-b.urgency.days;});
+
+  var c=document.getElementById('tracking-upcoming-list');
+  if(!items.length){
+    c.innerHTML='<div class="ov-empty">目前沒有學生的報名截止日或考試日期落在 30 天內。</div>';
+    return;
+  }
+  var html='';
+  items.forEach(function(it){
+    var reg=it.reg,u=it.urgency;
+    var exam=findExamByName(reg.exam);
+    var color=exam?exam.color:'#888';
+    var urgentCls=u.days<=7?'remind-1m':u.days<=14?'remind-3m':'remind-6m';
+    var icon=u.days<=7?'&#128680;':u.days<=14?'&#9888;':'&#128276;';
+    html+='<div class="remind-card" style="border-left:3px solid '+color+';cursor:pointer" onclick="openViewModal('+reg.id+')">';
+    html+='<div class="remind-icon '+urgentCls+'">'+icon+'</div>';
+    html+='<div class="remind-body">';
+    html+='<div class="remind-title">'+escHtml(reg.name)+'　<span style="font-weight:400;color:#888;font-size:12px">指導老師：'+escHtml(reg.teacher)+'</span></div>';
+    html+='<div class="remind-sub">'+escHtml(reg.exam)+(reg.region?' — '+escHtml(reg.region):'')+'</div>';
+    html+='<span class="remind-note '+(u.type==='報名截止'?'note-1m':'note-3m')+'">'+escHtml(u.type)+'：'+escHtml(u.date)+'</span>';
+    html+='</div>';
+    html+='<div class="remind-right"><div class="remind-days">'+(u.days<=0?'今日':u.days+'天')+'</div><div class="remind-days-label">距'+escHtml(u.type)+'</div></div>';
+    html+='</div>';
+  });
+  c.innerHTML=html;
+}
+
+function renderTrackingResults(){
+  var c=document.getElementById('tracking-results-list');
+  var html='';
+  var anyResult=false;
+
+  DATA.exams.forEach(function(exam){
+    var regionsWithResults={};
+    DATA.registrations.forEach(function(reg){
+      if(reg.exam!==exam.name)return;
+      if(!reg.result||reg.result==='pending')return;
+      var key=reg.region||'未指定場次';
+      if(!regionsWithResults[key])regionsWithResults[key]={pass:[],fail:[]};
+      if(reg.result==='pass')regionsWithResults[key].pass.push(reg);
+      else if(reg.result==='fail')regionsWithResults[key].fail.push(reg);
+    });
+    var regionKeys=Object.keys(regionsWithResults);
+    if(!regionKeys.length)return;
+    anyResult=true;
+
+    html+='<div class="ov-section-title" style="margin-top:20px"><span class="ldot" style="background:'+exam.color+'"></span>'+escHtml(exam.name)+'</div>';
+    regionKeys.forEach(function(rk){
+      var grp=regionsWithResults[rk];
+      html+='<div class="region-group">';
+      html+='<div class="region-group-title">'+escHtml(rk)+' <span class="region-group-count">（錄取 '+grp.pass.length+' 人 ｜ 未錄取 '+grp.fail.length+' 人）</span></div>';
+
+      html+='<div style="font-size:12px;color:#16a34a;font-weight:500;margin-bottom:6px">&#10003; 已錄取 / 合格</div>';
+      if(grp.pass.length){
+        html+='<div class="student-pill-list" style="margin-bottom:14px">';
+        grp.pass.forEach(function(reg){
+          html+=studentPillHtml(reg);
+        });
+        html+='</div>';
+      }else{
+        html+='<div class="ov-empty" style="padding:8px 0;text-align:left">尚無錄取學生</div>';
+      }
+
+      html+='<div style="font-size:12px;color:#991b1b;font-weight:500;margin-bottom:6px">&#10005; 未錄取 / 不合格</div>';
+      if(grp.fail.length){
+        html+='<div class="student-pill-list">';
+        grp.fail.forEach(function(reg){
+          html+=studentPillHtml(reg);
+        });
+        html+='</div>';
+      }else{
+        html+='<div class="ov-empty" style="padding:8px 0;text-align:left">尚無未錄取學生</div>';
+      }
+      html+='</div>';
+    });
+  });
+
+  if(!anyResult){
+    html='<div class="ov-empty">目前尚無已標記考試結果的學生。請至「登記紀錄」點擊學生並於「考試結果」區塊標記錄取或未錄取。</div>';
+  }
+  c.innerHTML=html;
+}
+
+function studentPillHtml(reg){
+  return'<div class="student-pill" onclick="openViewModal('+reg.id+')">'
+    +'<span class="sp-name">'+escHtml(reg.name)+'</span>'
+    +'<span class="sp-meta">'+escHtml(reg.teacher)+'</span>'
+    +'</div>';
+}
+
+function openViewModal(id){
+  var idx=findRegById(id);
+  if(idx===-1)return;
+  currentViewId=id;
+  var r=DATA.registrations[idx];
+  var pct=calcReadiness(r);
+  var lv=readinessLevel(pct);
+  var resultLabels={pass:'已錄取 / 合格',fail:'未錄取 / 不合格',pending:'尚未公布'};
+  var resultLabel=resultLabels[r.result||'pending'];
+
+  document.getElementById('view-reg-name').textContent=r.name;
+  var html='';
+  html+='<div><strong>指導老師：</strong>'+escHtml(r.teacher)+'</div>';
+  html+='<div><strong>聯絡電話：</strong>'+escHtml(r.phone||'—')+'</div>';
+  html+='<div><strong>檢定項目：</strong>'+escHtml(r.exam)+'</div>';
+  html+='<div><strong>場次 / 地區：</strong>'+escHtml(r.region||'未指定')+'</div>';
+  html+='<div><strong>報名科目：</strong>'+escHtml(r.subject)+(r.level?' / '+escHtml(r.level):'')+'</div>';
+  html+='<div><strong>準備度：</strong><span class="readiness-chip '+lv.cls+'">'+pct+'% '+lv.label+'</span></div>';
+  html+='<div><strong>考試結果：</strong>'+escHtml(resultLabel)+'</div>';
+  if(r.note)html+='<div><strong>備註：</strong>'+escHtml(r.note)+'</div>';
+  document.getElementById('view-reg-body').innerHTML=html;
+  document.getElementById('view-reg-modal').classList.add('show');
+}
+function closeViewModal(){
+  document.getElementById('view-reg-modal').classList.remove('show');
+  currentViewId=null;
+}
+function editFromView(){
+  var id=currentViewId;
+  closeViewModal();
+  openEditModal(id);
+}
+
+function populateExamSelect(){
+  ['f-exam','e-exam'].forEach(function(selId){
+    var sel=document.getElementById(selId);
+    var current=sel.value;
+    var html='<option value="">— 請選擇 —</option>';
+    DATA.exams.forEach(function(e){
+      html+='<option value="'+escAttr(e.name)+'">'+escHtml(e.name)+'</option>';
+    });
+    sel.innerHTML=html;
+    sel.value=current;
+  });
+}
+
+function populateExamSelectForEdit(selId,regValue){
+  var sel=document.getElementById(selId);
+  var html='<option value="">— 請選擇 —</option>';
+  var matched=false;
+  DATA.exams.forEach(function(e){
+    if(e.name===regValue)matched=true;
+    html+='<option value="'+escAttr(e.name)+'">'+escHtml(e.name)+'</option>';
+  });
+  if(regValue&&!matched){
+    html+='<option value="'+escAttr(regValue)+'">'+escHtml(regValue)+'（已從後台移除，仍可儲存）</option>';
+  }
+  sel.innerHTML=html;
+  sel.value=regValue||'';
+}
+
+function populateRegionSelect(examSelId,regionSelId,keepValue){
+  var examName=document.getElementById(examSelId).value;
+  var regionSel=document.getElementById(regionSelId);
+  var exam=findExamByName(examName);
+  if(!exam||!exam.regions||!exam.regions.length){
+    if(keepValue){
+      regionSel.innerHTML='<option value="'+escAttr(keepValue)+'" selected>'+escHtml(keepValue)+'（已從後台移除，仍可儲存）</option>';
+    }else{
+      regionSel.innerHTML='<option value="">'+(examName?'— 此檢定尚無場次資料 —':'— 請先選擇檢定項目 —')+'</option>';
+    }
+    return;
+  }
+  var html='<option value="">— 請選擇場次 / 地區 —</option>';
+  var matched=false;
+  exam.regions.forEach(function(r){
+    if(r.region===keepValue)matched=true;
+    html+='<option value="'+escAttr(r.region)+'">'+escHtml(r.region)+'（'+escHtml(r.date||'日期未定')+'）</option>';
+  });
+  if(keepValue&&!matched){
+    html+='<option value="'+escAttr(keepValue)+'">'+escHtml(keepValue)+'（已從後台移除，仍可儲存）</option>';
+  }
+  regionSel.innerHTML=html;
+  if(keepValue)regionSel.value=keepValue;
+}
+
+function onFExamChange(){
+  populateRegionSelect('f-exam','f-region',null);
+  updateAutofillBox('f');
+}
+function onFRegionChange(){
+  updateAutofillBox('f');
+}
+function updateAutofillBox(prefix){
+  var examName=document.getElementById(prefix+'-exam').value;
+  var regionName=document.getElementById(prefix+'-region').value;
+  var exam=findExamByName(examName);
+  var region=exam?findRegionInExam(exam,regionName):null;
+  var box=document.getElementById(prefix+'-autofill-box');
+  var idPre=prefix==='f'?'af':'eaf';
+  if(!region){
+    box.classList.remove('show');
+    return;
+  }
+  document.getElementById(idPre+'-date').textContent=region.date||'未設定';
+  document.getElementById(idPre+'-venue').textContent=region.venue||'未設定';
+  document.getElementById(idPre+'-deadline').textContent=region.deadline||'未設定';
+  document.getElementById(idPre+'-status').textContent=region.status||'未設定';
+  box.classList.add('show');
+}
+
+function submitForm(){
+  var n=document.getElementById('f-name').value.trim();
+  var p=document.getElementById('f-phone').value.trim();
+  var tc=document.getElementById('f-teacher').value.trim();
+  var ex=document.getElementById('f-exam').value;
+  var rg=document.getElementById('f-region').value;
+  var su=document.getElementById('f-subject').value.trim();
+  if(!n||!p||!tc||!ex||!su){alert('請填寫所有必填欄位（標 * 者）');return;}
+
+  var readiness={};
+  READINESS_FIELDS.forEach(function(k){readiness[k]=document.getElementById('f-'+k).checked;});
+
+  var rec={
+    id:Date.now(),
+    name:n,school:document.getElementById('f-school').value,
+    phone:p,email:document.getElementById('f-email').value,
+    teacher:tc,tphone:document.getElementById('f-tphone').value,
+    exam:ex,region:rg,
+    subject:su,level:document.getElementById('f-level').value,
+    note:document.getElementById('f-note').value,
+    readiness:readiness,
+    readinessNote:document.getElementById('f-readiness-note').value,
+    result:'pending',
+    resultNote:'',
+    date:new Date().toLocaleDateString('zh-TW'),
+    updatedAt:new Date().toLocaleDateString('zh-TW')
+  };
+  DATA.registrations.unshift(rec);
+  saveData();
+
+  ['f-name','f-school','f-phone','f-email','f-teacher','f-tphone','f-subject','f-level','f-note','f-readiness-note'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('f-exam').value='';
+  populateRegionSelect('f-exam','f-region',null);
+  updateAutofillBox('f');
+  READINESS_FIELDS.forEach(function(k){document.getElementById('f-'+k).checked=false;});
+  updateReadinessUI('f');
+
+  var ok=document.getElementById('form-ok');ok.classList.add('show');setTimeout(function(){ok.classList.remove('show');},3000);
+  renderStats();
+}
+
+function regMatchesSearch(reg,q){
+  if(!q)return true;
+  q=q.toLowerCase();
+  var fields=[reg.name,reg.teacher,reg.exam,reg.subject,reg.region,reg.school,reg.level];
+  return fields.some(function(f){return(f||'').toLowerCase().indexOf(q)!==-1;});
+}
+
+function deadlineChipHtml(reg){
+  var u=regUrgency(reg);
+  if(!u)return'';
+  if(u.days>30)return'';
+  var cls=u.days<=7?'dc-urgent':'dc-soon';
+  return'<div class="deadline-chip '+cls+'">&#9201; '+escHtml(u.type)+' '+(u.days<=0?'今日':u.days+'天後')+'</div>';
+}
+
+function resultChipHtml(reg){
+  var r=reg.result||'pending';
+  if(r==='pending')return'';
+  var map={pass:{cls:'rc-pass',label:'&#10003; 已錄取'},fail:{cls:'rc-fail',label:'&#10005; 未錄取'}};
+  var info=map[r];
+  if(!info)return'';
+  return'<span class="result-chip '+info.cls+'">'+info.label+'</span>';
+}
+
+function renderRecords(){
+  var q=document.getElementById('rec-search').value.trim();
+  var filtered=DATA.registrations.filter(function(r){return regMatchesSearch(r,q);});
+
+  var countLabel=document.getElementById('rec-count-label');
+  if(q){
+    countLabel.textContent='搜尋「'+q+'」，共找到 '+filtered.length+' 筆結果';
+  }else{
+    countLabel.innerHTML='共 '+DATA.registrations.length+' 筆登記紀錄 &#183; 點擊任一列可編輯';
+  }
+
+  if(!DATA.registrations.length){
+    document.getElementById('records-wrap').innerHTML='<div class="empty-state">&#128203; 尚無登記紀錄<br><span style="font-size:12px">請至「意向登記」頁面新增</span></div>';
+    return;
+  }
+  if(!filtered.length){
+    document.getElementById('records-wrap').innerHTML='<div class="empty-state">&#128269; 沒有符合「'+escHtml(q)+'」的登記紀錄</div>';
+    return;
+  }
+
+  var rows=filtered.map(function(r){
+    var pct=calcReadiness(r);
+    return'<tr class="clickable" onclick="openEditModal('+r.id+')">'
+      +'<td>'+escHtml(r.name)+'</td>'
+      +'<td>'+escHtml(r.teacher)+'</td>'
+      +'<td>'+escHtml(r.exam)+(r.region?'<br><span style="font-size:11px;color:#999">'+escHtml(r.region)+'</span>':'')+'</td>'
+      +'<td>'+escHtml(r.subject)+(r.level?' / '+escHtml(r.level):'')+'</td>'
+      +'<td style="font-size:12px">'+pct+'%</td>'
+      +'<td style="font-size:12px;color:#888">'+escHtml(r.date)+'</td>'
+      +'<td class="row-del"><button onclick="event.stopPropagation();deleteReg('+r.id+')" style="background:none;border:none;cursor:pointer;color:#bbb" title="刪除">&#10005;</button></td>'
+      +'</tr>';
+  }).join('');
+  document.getElementById('records-wrap').innerHTML='<div class="table-wrap"><table class="reg-table"><thead><tr><th>學生</th><th>指導老師</th><th>檢定項目</th><th>科目 / 等級</th><th>準備度</th><th>登記日</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+function findRegById(id){
+  for(var i=0;i<DATA.registrations.length;i++){
+    if(DATA.registrations[i].id===id)return i;
+  }
+  return -1;
+}
+
+function setEResult(val){
+  currentEResult=val;
+  ['pending','pass','fail'].forEach(function(k){
+    document.getElementById('e-result-'+k).classList.toggle('active-'+k,k===val);
+  });
+}
+
+function openEditModal(id){
+  var idx=findRegById(id);
+  if(idx===-1)return;
+  currentEditId=id;
+  var r=DATA.registrations[idx];
+
+  populateExamSelectForEdit('e-exam',r.exam||'');
+  document.getElementById('e-name').value=r.name||'';
+  document.getElementById('e-school').value=r.school||'';
+  document.getElementById('e-phone').value=r.phone||'';
+  document.getElementById('e-email').value=r.email||'';
+  document.getElementById('e-teacher').value=r.teacher||'';
+  document.getElementById('e-tphone').value=r.tphone||'';
+  populateRegionSelect('e-exam','e-region',r.region||'');
+  updateAutofillBox('e');
+  document.getElementById('e-subject').value=r.subject||'';
+  document.getElementById('e-level').value=r.level||'';
+  document.getElementById('e-note').value=r.note||'';
+  document.getElementById('e-readiness-note').value=r.readinessNote||'';
+  document.getElementById('e-result-note').value=r.resultNote||'';
+
+  READINESS_FIELDS.forEach(function(k){
+    document.getElementById('e-'+k).checked=!!(r.readiness&&r.readiness[k]);
+  });
+  updateReadinessUI('e');
+  setEResult(r.result||'pending');
+
+  document.getElementById('edit-reg-modal').classList.add('show');
+}
+function onEExamChange(){
+  populateRegionSelect('e-exam','e-region',null);
+  updateAutofillBox('e');
+}
+function onERegionChange(){
+  updateAutofillBox('e');
+}
+function closeEditModal(){
+  document.getElementById('edit-reg-modal').classList.remove('show');
+  currentEditId=null;
+}
+function saveRegEdit(){
+  var idx=findRegById(currentEditId);
+  if(idx===-1)return;
+  var n=document.getElementById('e-name').value.trim();
+  var p=document.getElementById('e-phone').value.trim();
+  var tc=document.getElementById('e-teacher').value.trim();
+  var ex=document.getElementById('e-exam').value;
+  var su=document.getElementById('e-subject').value.trim();
+  if(!n||!p||!tc||!ex||!su){alert('請填寫所有必填欄位（標 * 者）');return;}
+
+  var readiness={};
+  READINESS_FIELDS.forEach(function(k){readiness[k]=document.getElementById('e-'+k).checked;});
+
+  var r=DATA.registrations[idx];
+  r.name=n;r.school=document.getElementById('e-school').value;
+  r.phone=p;r.email=document.getElementById('e-email').value;
+  r.teacher=tc;r.tphone=document.getElementById('e-tphone').value;
+  r.exam=ex;r.region=document.getElementById('e-region').value;
+  r.subject=su;r.level=document.getElementById('e-level').value;
+  r.note=document.getElementById('e-note').value;
+  r.readiness=readiness;
+  r.readinessNote=document.getElementById('e-readiness-note').value;
+  r.result=currentEResult;
+  r.resultNote=document.getElementById('e-result-note').value;
+  r.updatedAt=new Date().toLocaleDateString('zh-TW');
+
+  saveData();
+  renderRecords();renderStats();
+  closeEditModal();
+}
+function deleteRegFromModal(){
+  if(currentEditId===null)return;
+  if(confirm('確定刪除這筆登記資料？此動作無法復原。')){
+    deleteReg(currentEditId);
+    closeEditModal();
+  }
+}
+function deleteReg(id){
+  DATA.registrations=DATA.registrations.filter(function(r){return r.id!==id;});
+  saveData();renderRecords();renderStats();
+}
+function clearAllRegs(){
+  if(!DATA.registrations.length)return;
+  if(confirm('確定清除所有登記紀錄？此動作無法復原。')){
+    DATA.registrations=[];saveData();renderRecords();renderStats();
+  }
+}
+
+function exportData(){
+  var blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  a.download='xindong_music_exam_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function parseRegDate(s){
+  if(!s)return null;
+  var d=new Date(s);
+  return isNaN(d)?null:d;
+}
+function csvEscape(v){
+  v=(v===undefined||v===null)?'':String(v);
+  if(/[",\n\r]/.test(v)){v='"'+v.replace(/"/g,'""')+'"';}
+  return v;
+}
+function openExcelModal(){
+  document.getElementById('xls-start').value='';
+  document.getElementById('xls-end').value='';
+  document.getElementById('excel-modal').classList.add('show');
+}
+function closeExcelModal(){
+  document.getElementById('excel-modal').classList.remove('show');
+}
+function doExportExcel(){
+  var startVal=document.getElementById('xls-start').value;
+  var endVal=document.getElementById('xls-end').value;
+  var startDate=startVal?new Date(startVal+'T00:00:00'):null;
+  var endDate=endVal?new Date(endVal+'T23:59:59'):null;
+  if(startDate&&endDate&&startDate>endDate){alert('開始日期不能晚於結束日期');return;}
+
+  var rows=DATA.registrations.filter(function(r){
+    var d=parseRegDate(r.date);
+    if(startDate||endDate){
+      if(!d)return false;
+      if(startDate&&d<startDate)return false;
+      if(endDate&&d>endDate)return false;
+    }
+    return true;
+  });
+  if(!rows.length){alert('所選時間區段內沒有登記資料可匯出');return;}
+
+  var resultLabels={pass:'已錄取 / 合格',fail:'未錄取 / 不合格',pending:'尚未公布'};
+  var headers=['學生姓名','就讀學校/年級','聯絡電話','電子郵件','指導老師','老師電話','檢定項目','場次/地區','報名科目','報名等級','準備度(%)','考試結果','備註','登記日期'];
+  var lines=[headers.map(csvEscape).join(',')];
+  rows.forEach(function(r){
+    lines.push([
+      r.name,r.school,r.phone,r.email,r.teacher,r.tphone,r.exam,r.region,r.subject,r.level,
+      calcReadiness(r),resultLabels[r.result||'pending'],r.note,r.date
+    ].map(csvEscape).join(','));
+  });
+  var csvContent=String.fromCharCode(0xFEFF)+lines.join('\r\n');
+  var blob=new Blob([csvContent],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  var rangeLabel=(startVal||endVal)?('_'+(startVal||'起')+'~'+(endVal||'迄')):'';
+  a.download='歆動檢定報名紀錄'+rangeLabel+'_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  closeExcelModal();
+}
+function importData(evt){
+  var file=evt.target.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var parsed=JSON.parse(e.target.result);
+      if(!parsed.exams)throw new Error('格式錯誤');
+      if(!parsed.registrations)parsed.registrations=[];
+      DATA=parsed;
+      saveData();
+      renderExamCards();
+      renderStats();
+      populateExamSelect();
+      renderOverview();
+      renderRecords();
+      renderTimeline('all');
+      renderReminders();
+      renderTracking();
+      document.getElementById('storage-warning-box').style.display='none';
+      alert('匯入成功！共 '+DATA.registrations.length+' 筆學生登記資料，所有頁面已更新。');
+    }catch(err){
+      alert('匯入失敗，檔案格式不正確。');
+    }
+  };
+  reader.readAsText(file);
+  evt.target.value='';
+}
+function confirmReset(){document.getElementById('reset-modal').classList.add('show');}
+function closeResetModal(){document.getElementById('reset-modal').classList.remove('show');}
+function doReset(){
+  DATA=JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveData();
+  renderExamCards();renderStats();populateExamSelect();renderRecords();renderOverview();
+  closeResetModal();
+}
+
+renderExamCards();
+renderStats();
+populateExamSelect();
+renderOverview();
+</script>
+</body>
+</html>
